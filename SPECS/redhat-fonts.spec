@@ -26,7 +26,7 @@ and designed by Jeremy Mickel / MCKL for the new Red Hat identity.
 
 Name:           %{fontname}-fonts
 Version:        4.0.3
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Red Hat Typeface fonts
 # Only the metainfo files are CC-BY-SA
 License:        OFL and CC-BY-SA
@@ -80,7 +80,11 @@ This package provides the Monospace fonts variant.
 # Install fonts
 install -m 0755 -d %{buildroot}%{_fontdir}
 install -m 0644 -p fonts/*/static/otf/*.otf %{buildroot}%{_fontdir}
-install -m 0644 -p fonts/*/static/ttf/*.ttf %{buildroot}%{_fontdir}
+rm -f fonts/*/*\[wght\].ttf fonts/mono/RedHatMono{,-Italic}.ttf
+rm -f fonts/*/*VF-Italic*.ttf
+for i in fonts/*/*Modified.ttf; do
+    rm ${i/Modified/}
+done
 install -m 0644 -p fonts/*/*.ttf %{buildroot}%{_fontdir}
 
 # Install fontconfig data
@@ -126,6 +130,13 @@ appstream-util validate-relax --nonet %{buildroot}%{_datadir}/metainfo/*.metainf
 
 
 %changelog
+* Thu Nov 21 2024 Akira TAGOH <tagoh@redhat.com> - 4.0.3-2
+- Drop duplicate font files.
+- Correct broken font metadata in fontconfig.
+- Drop Italic variant of the variable fonts to workaround
+  unexpected italic rendering and crash.
+  Resolves: RHEL-1617
+
 * Wed Aug 03 2022 Neal Gompa <ngompa@centosproject.org> - 4.0.3-1
 - Update to 4.0.3 to fix grave accent rendering issue with Red Hat Mono
   Resolves: rhbz#2115107
